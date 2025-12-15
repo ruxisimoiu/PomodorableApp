@@ -86,12 +86,10 @@ class CalendarPage(ctk.CTkFrame):
         # doar selectăm data
         self.cal.bind("<<CalendarSelected>>", self.on_date_selected)
 
-    # --------------------------------------------------
     def on_date_selected(self, _):
         selected = self.cal.get_date()
         self.selected_date = datetime.strptime(selected, "%m/%d/%Y").date()
 
-    # --------------------------------------------------
     def open_event_dialog(self):
         if not self.selected_date:
             return
@@ -118,7 +116,6 @@ class CalendarPage(ctk.CTkFrame):
             "event"
         )
 
-    # --------------------------------------------------
     def load_events(self):
         self.cursor.execute("SELECT date, event FROM events")
         rows = self.cursor.fetchall()
@@ -137,7 +134,6 @@ class CalendarPage(ctk.CTkFrame):
             foreground="white"
         )
 
-    # --------------------------------------------------
     def __del__(self):
         try:
             self.conn.close()
