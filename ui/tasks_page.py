@@ -1,0 +1,423 @@
+import customtkinter as ctk
+import sqlite3
+from datetime import datetime
+
+class TasksPage(ctk.CTkFrame):
+    def __init__(self, master):
+        super().__init__(master, fg_color="#FFEAF1")
+        self.master = master
+        self.selected_task = None
+
+        # Conectare la baza de date
+        self.conn = sqlite3.connect("tasks.db")
+        self.cursor = self.conn.cursor()
+        self.create_table()
+
+        # Citire taskuri din DB
+        self.tasks = self.load_tasks()
+        self.completed_tasks = [t for t in self.tasks if t["completed"]]
+
+        # Panou principal
+        self.main_frame = ctk.CTkFrame(self, fg_color="transparent")
+        self.main_frame.pack(fill="both", expand=True, padx=20, pady=20)
+
+        # Stanga: lista de taskuri
+        self.left_frame = ctk.CTkFrame(self.main_frame, fg_color="#FF80BF", width=300)
+        self.left_frame.pack(side="left", fill="y", padx=(0,10))
+        self.left_frame.pack_propagate(False)
+
+        self.left_title = ctk.CTkLabel(
+            self.left_frame, text="Notes", font=("Arial", 20, "bold"), text_color="white"
+        )
+        self.left_title.pack(pady=(10,5))
+
+        # Linie separator
+        self.separator = ctk.CTkFrame(self.left_frame, fg_color="white", height=2)
+        self.separator.pack(fill="x", padx=10, pady=(0,10))
+
+        # Scrollable frame pentru taskuri
+        self.task_list_frame = ctk.CTkScrollableFrame(self.left_frame, fg_color="#FF80BF", border_width=0)
+        self.task_list_frame.pack(fill="both", expand=True, pady=(0,10))
+
+        # Buton adaugare task
+        self.add_task_btn = ctk.CTkButton(
+            self.left_frame,
+            text="Add Task",
+            fg_color="#FFB3D9",
+            hover_color="#FF99CC",
+            text_color="#333333",
+            corner_radius=25,
+            font=("Arial", 14, "bold"),
+            command=lambda: self.open_task_details_popup(new_task=True)
+        )
+        self.add_task_btn.pack(pady=5, padx=10)
+
+        # Dreapta: detalii task + progres
+        self.right_frame = ctk.CTkFrame(self.main_frame, fg_color="white")
+        self.right_frame.pack(side="left", fill="both", expand=True)
+        self.right_frame.pack_propagate(False)
+
+        today_str = datetime.now().strftime("%A, %d %B %Y")
+        self.date_label = ctk.CTkLabel(
+            self.right_frame,
+            text=today_str,
+            font=("Arial", 14, "bold"),
+            text_color="#FF66B2"
+        )
+        self.date_label.pack(pady=(10,0))
+
+        self.right_title = ctk.CTkLabel(
+            self.right_frame, text="Select a task", font=("Arial", 16, "bold")
+        )
+        self.right_title.pack(pady=10)
+
+        # Detalii task - puțin mai mare
+        self.task_detail = ctk.CTkTextbox(self.right_frame, width=400, height=250, font=("Arial", 14))
+        self.task_detail.pack(pady=10, padx=10, fill="x")
+
+        # Progress bar și label roz
+        self.progress_label = ctk.CTkLabel(self.right_frame, text="Progress:", font=("Arial", 14, "bold"), text_color="#FF66B2")
+        self.progress_label.pack(pady=(10,0))
+        self.progress_bar = ctk.CTkProgressBar(self.right_frame, width=400, progress_color="#FF66B2")
+        self.progress_bar.pack(pady=5, padx=10)
+        self.update_progress()
+
+        # Buton rotund pentru add/edit detalii
+        self.add_details_btn = ctk.CTkButton(
+            self.right_frame,
+            text="+",
+            width=40,
+            height=40,
+            corner_radius=20,
+            fg_color="#FF80BF",
+            hover_color="#FF99CC",
+            text_color="white",
+            font=("Arial", 20, "bold"),
+            command=lambda: self.open_task_details_popup(new_task=False)
+        )
+        self.add_details_btn.place(relx=1.0, rely=0.0, anchor="ne", x=-10, y=10)
+
+        # Buton return
+        self.btn_return = ctk.CTkButton(
+            self.right_frame,
+            text="Return to Menu",
+            fg_color="#D65A92",
+            hover_color="#C04C85",
+            text_color="white",
+            command=self.return_to_menu
+        )
+        self.btn_return.pack(pady=10)
+
+        # Generare butoane taskuri
+        self.task_buttons = []
+        self.update_task_buttons()
+
+    # Creare tabel DB
+    def create_table(self):
+        self.cursor.execute("""
+            CREATE TABLE IF NOT EXISTS tasks (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT,
+                subject TEXT,
+                deadline TEXT,
+                stages TEXT,
+                details TEXT,
+                completed INTEGER
+            )
+        """)
+        self.conn.commit()
+
+    # Citire taskuri din DB (robust)
+    def load_tasks(self):
+        self.cursor.execute("SELECT * FROM tasks")
+        rows = self.cursor.fetchall()
+        tasks = []
+        for row in rows:
+            tasks.append({
+                "id": row[0],
+                "name": row[1] if len(row) > 1 else "",
+                "subject": row[2] if len(row) > 2 else "",
+                "deadline": row[3] if len(row) > 3 else "",
+                "stages": row[4] if len(row) > 4 else "",
+                "details": row[5] if len(row) > 5 else "",
+                "completed": bool(row[6]) if len(row) > 6 else False
+            })
+        return tasks
+
+    # Salvare task in DB
+    def save_task_to_db(self, task):
+        if "id" in task:  # task existent
+            self.cursor.execute("""
+                UPDATE tasks
+                SET name=?, subject=?, deadline=?, stages=?, details=?, completed=?
+                WHERE id=?
+            """, (task["name"], task["subject"], task["deadline"], task["stages"], task["details"], int(task.get("completed",0)), task["id"]))
+        else:  # task nou
+            self.cursor.execute("""
+                INSERT INTO tasks (name, subject, deadline, stages, details, completed)
+                VALUES (?, ?, ?, ?, ?, ?)
+            """, (task["name"], task["subject"], task["deadline"], task["stages"], task["details"], int(task.get("completed",0))))
+            task["id"] = self.cursor.lastrowid
+        self.conn.commit()
+
+    # Stergere task din DB
+    def delete_task_from_db(self, task):
+        if "id" in task:
+            self.cursor.execute("DELETE FROM tasks WHERE id=?", (task["id"],))
+            self.conn.commit()
+
+    # Afisare detalii task
+    def show_task_details(self, task):
+        self.selected_task = task
+        self.right_title.configure(text=task["name"])
+        self.task_detail.delete("0.0", "end")
+        self.task_detail.insert(
+            "end",
+            f"Subject: {task['subject']}\n"
+            f"Deadline: {task['deadline']}\n"
+            f"Stages: {task['stages']}\n\n"
+            f"Details:\n{task['details']}"
+        )
+
+    # Pop-up add/edit task
+    def open_task_details_popup(self, new_task=False):
+        popup = ctk.CTkToplevel(self)
+        popup.title("Task Details")
+        popup.geometry("480x480")
+        popup.configure(fg_color="#FFF0F5")
+        popup.resizable(False, False)
+        popup.attributes("-topmost", True)
+
+        if new_task:
+            temp_task = {"name": "", "subject":"", "deadline":"", "stages":"", "details":"", "completed": False}
+        else:
+            if not self.selected_task:
+                return
+            temp_task = self.selected_task
+
+        def create_label_entry(text, default=""):
+            ctk.CTkLabel(popup, text=text, text_color="#FF66B2").pack(anchor="w", padx=20, pady=(5,0))
+            entry = ctk.CTkEntry(popup, width=400, font=("Arial", 14), text_color="#FF66B2", corner_radius=15)
+            entry.pack(padx=20, pady=(0,5))
+            entry.insert(0, default)
+            return entry
+
+        name_entry = create_label_entry("Task Name:", temp_task["name"])
+        name_entry.focus()
+        subject_entry = create_label_entry("Subject:", temp_task["subject"])
+        deadline_entry = create_label_entry("Deadline:", temp_task["deadline"])
+        stages_entry = create_label_entry("Stages:", temp_task["stages"])
+
+        ctk.CTkLabel(popup, text="Details:", text_color="#FF66B2").pack(anchor="w", padx=20, pady=(5,0))
+        details_text = ctk.CTkTextbox(popup, width=400, height=120, font=("Arial", 14), text_color="#FF66B2", corner_radius=15)
+        details_text.pack(padx=20, pady=(0,10))
+        details_text.insert("0.0", temp_task["details"])
+
+        popup.grab_set()
+
+        btn_text = "Add Task" if new_task else "Save"
+        def save_task_details():
+            temp_task["name"] = name_entry.get()
+            temp_task["subject"] = subject_entry.get()
+            temp_task["deadline"] = deadline_entry.get()
+            temp_task["stages"] = stages_entry.get()
+            temp_task["details"] = details_text.get("0.0", "end").strip()
+            self.save_task_to_db(temp_task)
+            if new_task:
+                self.tasks.append(temp_task)
+            self.update_task_buttons()
+            self.show_task_details(temp_task)
+            self.update_progress()
+            popup.destroy()
+
+        save_btn = ctk.CTkButton(
+            popup,
+            text=btn_text,
+            fg_color="#FF66B2",
+            hover_color="#FF99CC",
+            text_color="white",
+            font=("Arial", 14, "bold"),
+            corner_radius=25,
+            command=save_task_details
+        )
+        save_btn.pack(pady=10)
+
+    # Actualizare lista taskuri
+    def update_task_buttons(self):
+        for widget in self.task_list_frame.winfo_children():
+            widget.destroy()
+        self.task_buttons = []
+
+        if not self.tasks:
+            ctk.CTkLabel(self.task_list_frame, text="No tasks for today!", text_color="white", font=("Arial", 14, "italic")).pack(pady=5)
+        else:
+            for task in self.tasks:
+                frame = ctk.CTkFrame(self.task_list_frame, fg_color="#FF99CC", corner_radius=15)
+                frame.pack(fill="x", pady=5, padx=5)
+
+                task_btn = ctk.CTkButton(
+                    frame,
+                    text=task["name"],
+                    corner_radius=20,
+                    fg_color="white",
+                    hover_color="#FFD1E6",
+                    text_color="#333333",
+                    font=("Arial", 14, "bold"),
+                    command=lambda t=task: self.show_task_details(t)
+                )
+                task_btn.pack(side="left", fill="x", expand=True, padx=(5,2), pady=5)
+
+                check_btn = ctk.CTkButton(
+                    frame,
+                    text="✓",
+                    width=40,
+                    height=30,
+                    corner_radius=15,
+                    fg_color="#66FF66",
+                    hover_color="#55CC55",
+                    text_color="white",
+                    font=("Arial", 14, "bold"),
+                    command=lambda t=task: self.complete_task_popup(t)
+                )
+                check_btn.pack(side="left", padx=2, pady=5)
+
+                delete_btn = ctk.CTkButton(
+                    frame,
+                    text="❌",
+                    width=40,
+                    height=30,
+                    corner_radius=15,
+                    fg_color="#FF6666",
+                    hover_color="#CC5555",
+                    text_color="white",
+                    font=("Arial", 14, "bold"),
+                    command=lambda t=task: self.delete_task_popup(t)
+                )
+                delete_btn.pack(side="left", padx=(2,5), pady=5)
+
+                self.task_buttons.append(frame)
+
+    # Pop-up completare task
+    def complete_task_popup(self, task):
+        popup = ctk.CTkToplevel(self)
+        popup.title("Task Completed")
+        popup.geometry("400x180")
+        popup.configure(fg_color="#FFF0F5")
+        popup.resizable(False, False)
+        popup.attributes("-topmost", True)
+
+        main_frame = ctk.CTkFrame(popup, fg_color="#FFF0F5", corner_radius=30)
+        main_frame.pack(fill="both", expand=True, padx=10, pady=10)
+
+        ctk.CTkLabel(
+            main_frame,
+            text=f"Task '{task['name']}' completed successfully!",
+            font=("Arial", 14, "bold"),
+            text_color="#FF66B2",
+            wraplength=360
+        ).pack(padx=20, pady=40)
+
+        ok_btn = ctk.CTkButton(
+            main_frame,
+            text="OK",
+            fg_color="#FF66B2",
+            hover_color="#FF99CC",
+            text_color="white",
+            font=("Arial", 14, "bold"),
+            corner_radius=25,
+            width=80,
+            command=lambda: self.complete_task(task, popup)
+        )
+        ok_btn.pack(pady=10)
+
+        popup.grab_set()
+
+    def complete_task(self, task, popup):
+        task["completed"] = True
+        self.save_task_to_db(task)
+        self.completed_tasks.append(task)
+        if task in self.tasks:
+            self.tasks.remove(task)
+        self.update_task_buttons()
+        self.update_progress()
+        if self.selected_task == task:
+            self.task_detail.delete("0.0", "end")
+            self.right_title.configure(text="Select a task")
+        popup.destroy()
+
+    # Pop-up stergere task
+    def delete_task_popup(self, task):
+        popup = ctk.CTkToplevel(self)
+        popup.title("Delete Task")
+        popup.geometry("400x200")
+        popup.configure(fg_color="#FFF0F5")
+        popup.resizable(False, False)
+        popup.attributes("-topmost", True)
+
+        main_frame = ctk.CTkFrame(popup, fg_color="#FFF0F5", corner_radius=30)
+        main_frame.pack(fill="both", expand=True, padx=10, pady=10)
+
+        ctk.CTkLabel(
+            main_frame,
+            text=f"Are you sure you want to delete task '{task['name']}'?",
+            font=("Arial", 14, "bold"),
+            text_color="#FF66B2",
+            wraplength=360
+        ).pack(padx=20, pady=(30,20))
+
+        btn_frame = ctk.CTkFrame(main_frame, fg_color="transparent")
+        btn_frame.pack(pady=10)
+
+        yes_btn = ctk.CTkButton(
+            btn_frame,
+            text="Yes",
+            fg_color="#FF66B2",
+            hover_color="#FF99CC",
+            text_color="white",
+            font=("Arial", 14, "bold"),
+            corner_radius=25,
+            width=80,
+            command=lambda: self.delete_task(task, popup)
+        )
+        yes_btn.pack(side="left", padx=10)
+
+        no_btn = ctk.CTkButton(
+            btn_frame,
+            text="No",
+            fg_color="#CCCCCC",
+            hover_color="#AAAAAA",
+            text_color="white",
+            font=("Arial", 14, "bold"),
+            corner_radius=25,
+            width=80,
+            command=popup.destroy
+        )
+        no_btn.pack(side="left", padx=10)
+
+        popup.grab_set()
+
+    def delete_task(self, task, popup):
+        self.delete_task_from_db(task)
+        if task in self.tasks:
+            self.tasks.remove(task)
+        if task in self.completed_tasks:
+            self.completed_tasks.remove(task)
+        self.update_task_buttons()
+        self.update_progress()
+        if self.selected_task == task:
+            self.task_detail.delete("0.0", "end")
+            self.right_title.configure(text="Select a task")
+        popup.destroy()
+
+    # Actualizare progress bar
+    def update_progress(self):
+        total = len(self.tasks) + len(self.completed_tasks)
+        completed = len(self.completed_tasks)
+        progress = completed / total if total > 0 else 0
+        self.progress_bar.set(progress)
+        self.progress_label.configure(text=f"Progress: {completed}/{total} tasks completed")
+
+    # Return to menu
+    def return_to_menu(self):
+        self.master.route = "MENU_USER"
+        self.master.update_route()

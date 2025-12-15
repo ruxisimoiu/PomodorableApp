@@ -1,6 +1,9 @@
 import customtkinter as ctk
 from ui.login_page import LoginPage
 from ui.menu_page import MenuPage
+from ui.calendar_page import CalendarPage
+from ui.tasks_page import TasksPage
+
 from ui.timer_page import TimerPage
 from ui.translate_popup import TranslatePopup  # asigură-te că nu există import circular
 
@@ -35,6 +38,10 @@ class PomodoroApp(ctk.CTk):
             this.show_menu_guest()
         elif this.route == "MENU_USER": 
             this.show_menu_user()
+        elif this.route == "CALENDAR":
+            this.show_calendar()
+        elif this.route == "TASKS":
+            this.show_tasks()
         elif this.route == "TIMER":
             this.show_timer_page()
         elif this.route == "TRANSLATOR":  # <--- nou
@@ -59,6 +66,17 @@ class PomodoroApp(ctk.CTk):
         this.clear_screen()
         this.current_page = MenuPage(this, username=this.active_user)
         this.current_page.pack(fill="both", expand=True)
+
+    def show_calendar(this):
+        this.clear_screen()
+        this.current_page = CalendarPage(this)
+        this.current_page.pack(fill="both", expand=True)
+       
+    def show_tasks(this):
+        this.clear_screen()
+        this.current_page = TasksPage(this)
+        this.current_page.pack(fill="both", expand=True)
+
 
     def show_timer_page(this):
         this.clear_screen()
