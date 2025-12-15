@@ -88,7 +88,7 @@ class TasksPage(ctk.CTkFrame):
 
         self.btn_return = ctk.CTkButton(
             self.right_frame,
-            text="Return to Menu",
+            text="Back",
             fg_color="#D65A92",
             hover_color="#C04C85",
             text_color="white",

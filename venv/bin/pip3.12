@@ -1,6 +1,4 @@
-#!/bin/sh
-'''exec' "/home/alexandra/ANUL2/SEMESTRUL 1/IA4/ia4-pomodorable/venv/bin/python3" "$0" "$@"
-' '''
+#!/home/ruxandra-simoiu/facultate/anul_2_sem_1/ia4-pomodorable/venv/bin/python3
 # -*- coding: utf-8 -*-
 import re
 import sys
