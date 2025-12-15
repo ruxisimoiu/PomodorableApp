@@ -8,20 +8,16 @@ class TasksPage(ctk.CTkFrame):
         self.master = master
         self.selected_task = None
 
-        # Conectare la baza de date
         self.conn = sqlite3.connect("tasks.db")
         self.cursor = self.conn.cursor()
         self.create_table()
 
-        # Citire taskuri din DB
         self.tasks = self.load_tasks()
         self.completed_tasks = [t for t in self.tasks if t["completed"]]
 
-        # Panou principal
         self.main_frame = ctk.CTkFrame(self, fg_color="transparent")
         self.main_frame.pack(fill="both", expand=True, padx=20, pady=20)
 
-        # Stanga: lista de taskuri
         self.left_frame = ctk.CTkFrame(self.main_frame, fg_color="#FF80BF", width=300)
         self.left_frame.pack(side="left", fill="y", padx=(0,10))
         self.left_frame.pack_propagate(False)
@@ -31,15 +27,12 @@ class TasksPage(ctk.CTkFrame):
         )
         self.left_title.pack(pady=(10,5))
 
-        # Linie separator
         self.separator = ctk.CTkFrame(self.left_frame, fg_color="white", height=2)
         self.separator.pack(fill="x", padx=10, pady=(0,10))
 
-        # Scrollable frame pentru taskuri
         self.task_list_frame = ctk.CTkScrollableFrame(self.left_frame, fg_color="#FF80BF", border_width=0)
         self.task_list_frame.pack(fill="both", expand=True, pady=(0,10))
 
-        # Buton adaugare task
         self.add_task_btn = ctk.CTkButton(
             self.left_frame,
             text="Add Task",
@@ -52,7 +45,6 @@ class TasksPage(ctk.CTkFrame):
         )
         self.add_task_btn.pack(pady=5, padx=10)
 
-        # Dreapta: detalii task + progres
         self.right_frame = ctk.CTkFrame(self.main_frame, fg_color="white")
         self.right_frame.pack(side="left", fill="both", expand=True)
         self.right_frame.pack_propagate(False)
@@ -71,18 +63,15 @@ class TasksPage(ctk.CTkFrame):
         )
         self.right_title.pack(pady=10)
 
-        # Detalii task - puțin mai mare
         self.task_detail = ctk.CTkTextbox(self.right_frame, width=400, height=250, font=("Arial", 14))
         self.task_detail.pack(pady=10, padx=10, fill="x")
 
-        # Progress bar și label roz
         self.progress_label = ctk.CTkLabel(self.right_frame, text="Progress:", font=("Arial", 14, "bold"), text_color="#FF66B2")
         self.progress_label.pack(pady=(10,0))
         self.progress_bar = ctk.CTkProgressBar(self.right_frame, width=400, progress_color="#FF66B2")
         self.progress_bar.pack(pady=5, padx=10)
         self.update_progress()
 
-        # Buton rotund pentru add/edit detalii
         self.add_details_btn = ctk.CTkButton(
             self.right_frame,
             text="+",
@@ -97,7 +86,6 @@ class TasksPage(ctk.CTkFrame):
         )
         self.add_details_btn.place(relx=1.0, rely=0.0, anchor="ne", x=-10, y=10)
 
-        # Buton return
         self.btn_return = ctk.CTkButton(
             self.right_frame,
             text="Return to Menu",
@@ -108,11 +96,9 @@ class TasksPage(ctk.CTkFrame):
         )
         self.btn_return.pack(pady=10)
 
-        # Generare butoane taskuri
         self.task_buttons = []
         self.update_task_buttons()
 
-    # Creare tabel DB
     def create_table(self):
         self.cursor.execute("""
             CREATE TABLE IF NOT EXISTS tasks (
@@ -127,7 +113,6 @@ class TasksPage(ctk.CTkFrame):
         """)
         self.conn.commit()
 
-    # Citire taskuri din DB (robust)
     def load_tasks(self):
         self.cursor.execute("SELECT * FROM tasks")
         rows = self.cursor.fetchall()
@@ -144,7 +129,6 @@ class TasksPage(ctk.CTkFrame):
             })
         return tasks
 
-    # Salvare task in DB
     def save_task_to_db(self, task):
         if "id" in task:  # task existent
             self.cursor.execute("""
@@ -152,7 +136,7 @@ class TasksPage(ctk.CTkFrame):
                 SET name=?, subject=?, deadline=?, stages=?, details=?, completed=?
                 WHERE id=?
             """, (task["name"], task["subject"], task["deadline"], task["stages"], task["details"], int(task.get("completed",0)), task["id"]))
-        else:  # task nou
+        else: 
             self.cursor.execute("""
                 INSERT INTO tasks (name, subject, deadline, stages, details, completed)
                 VALUES (?, ?, ?, ?, ?, ?)
@@ -160,13 +144,11 @@ class TasksPage(ctk.CTkFrame):
             task["id"] = self.cursor.lastrowid
         self.conn.commit()
 
-    # Stergere task din DB
     def delete_task_from_db(self, task):
         if "id" in task:
             self.cursor.execute("DELETE FROM tasks WHERE id=?", (task["id"],))
             self.conn.commit()
 
-    # Afisare detalii task
     def show_task_details(self, task):
         self.selected_task = task
         self.right_title.configure(text=task["name"])
@@ -179,7 +161,6 @@ class TasksPage(ctk.CTkFrame):
             f"Details:\n{task['details']}"
         )
 
-    # Pop-up add/edit task
     def open_task_details_popup(self, new_task=False):
         popup = ctk.CTkToplevel(self)
         popup.title("Task Details")
@@ -242,7 +223,6 @@ class TasksPage(ctk.CTkFrame):
         )
         save_btn.pack(pady=10)
 
-    # Actualizare lista taskuri
     def update_task_buttons(self):
         for widget in self.task_list_frame.winfo_children():
             widget.destroy()
@@ -297,7 +277,6 @@ class TasksPage(ctk.CTkFrame):
 
                 self.task_buttons.append(frame)
 
-    # Pop-up completare task
     def complete_task_popup(self, task):
         popup = ctk.CTkToplevel(self)
         popup.title("Task Completed")
@@ -345,7 +324,6 @@ class TasksPage(ctk.CTkFrame):
             self.right_title.configure(text="Select a task")
         popup.destroy()
 
-    # Pop-up stergere task
     def delete_task_popup(self, task):
         popup = ctk.CTkToplevel(self)
         popup.title("Delete Task")
@@ -409,7 +387,6 @@ class TasksPage(ctk.CTkFrame):
             self.right_title.configure(text="Select a task")
         popup.destroy()
 
-    # Actualizare progress bar
     def update_progress(self):
         total = len(self.tasks) + len(self.completed_tasks)
         completed = len(self.completed_tasks)
@@ -417,7 +394,6 @@ class TasksPage(ctk.CTkFrame):
         self.progress_bar.set(progress)
         self.progress_label.configure(text=f"Progress: {completed}/{total} tasks completed")
 
-    # Return to menu
     def return_to_menu(self):
         self.master.route = "MENU_USER"
         self.master.update_route()

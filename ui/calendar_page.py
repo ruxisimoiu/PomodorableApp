@@ -12,16 +12,14 @@ class CalendarPage(ctk.CTkFrame):
 
         self.selected_date = None
 
-        # ================= TITLU =================
         title = ctk.CTkLabel(
             self,
-            text="📅 Calendar Pomodoro",
+            text="Calendar Pomodoro",
             font=("Arial", 28, "bold"),
             text_color="#C04C85"
         )
         title.pack(pady=(15, 5))
 
-        # ================= CONTAINER =================
         calendar_wrapper = ctk.CTkFrame(
             self,
             fg_color="white",
@@ -34,7 +32,6 @@ class CalendarPage(ctk.CTkFrame):
             pady=(20, 10)
         )
 
-        # ================= CALENDAR =================
         self.cal = Calendar(
             calendar_wrapper,
             selectmode="day",
@@ -58,7 +55,6 @@ class CalendarPage(ctk.CTkFrame):
 
         self.cal.pack(expand=True, fill="both", padx=25, pady=25)
 
-        # ================= BUTON =================
         self.add_button = ctk.CTkButton(
             self,
             text="➕ Select date",
@@ -70,7 +66,6 @@ class CalendarPage(ctk.CTkFrame):
         )
         self.add_button.pack(pady=(5, 20))
 
-        # ================= DATABASE =================
         self.conn = sqlite3.connect("events.db")
         self.cursor = self.conn.cursor()
         self.cursor.execute("""
