@@ -1,7 +1,9 @@
 import customtkinter as ctk
 from ui.login_page import LoginPage
 from ui.menu_page import MenuPage
-from ui.CalendarPage import CalendarPage
+from ui.calendar_page import CalendarPage
+from ui.tasks_page import TasksPage
+
 
 ctk.set_appearance_mode("Light")
 
@@ -36,6 +38,8 @@ class PomodoroApp(ctk.CTk):
             this.show_menu_user()
         elif this.route == "CALENDAR":
             this.show_calendar()
+        elif this.route == "TASKS":
+            this.show_tasks()
 
     def clear_screen(this):
         #stergem widgetuile de pe ecran;
@@ -68,6 +72,12 @@ class PomodoroApp(ctk.CTk):
         this.clear_screen()
         this.current_page = CalendarPage(this)
         this.current_page.pack(fill="both", expand=True)
+       
+    def show_tasks(this):
+        this.clear_screen()
+        this.current_page = TasksPage(this)
+        this.current_page.pack(fill="both", expand=True)
+
 
 
 if __name__ == "__main__":
