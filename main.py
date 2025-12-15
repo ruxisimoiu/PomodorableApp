@@ -4,6 +4,8 @@ from ui.menu_page import MenuPage
 from ui.calendar_page import CalendarPage
 from ui.tasks_page import TasksPage
 
+from ui.timer_page import TimerPage
+from ui.translate_popup import TranslatePopup  # asigură-te că nu există import circular
 
 ctk.set_appearance_mode("Light")
 
@@ -11,7 +13,7 @@ class PomodoroApp(ctk.CTk):
     def __init__(this):
         super().__init__()
         
-        # creeare fereasra 
+        # creeare fereastra 
         this.title("Pomodoro")
         this.geometry("800x600")
         this.configure(fg_color="#FFF0F6")
@@ -24,7 +26,7 @@ class PomodoroApp(ctk.CTk):
         # storage user-parola
         this.users_db = {} 
 
-        #prima oare merge la pagina de login
+        # prima oara merge la pagina de login
         this.route = "LOGIN"
 
         this.update_route()
@@ -40,31 +42,28 @@ class PomodoroApp(ctk.CTk):
             this.show_calendar()
         elif this.route == "TASKS":
             this.show_tasks()
+        elif this.route == "TIMER":
+            this.show_timer_page()
+        elif this.route == "TRANSLATOR":  # <--- nou
+            this.show_translator_page()
 
     def clear_screen(this):
-        #stergem widgetuile de pe ecran;
+        # stergem widgeturile de pe ecran
         for widget in this.winfo_children():
             widget.destroy()
     
     def show_login(this):
-        #stergem ce e pe pagina curenta
         this.clear_screen()
-        
-        #apelam metoda din login_page
         this.current_page = LoginPage(this)
         this.current_page.pack(fill="both", expand=True)
 
     def show_menu_guest(this):
         this.clear_screen()
-
-        #apelam metoda din MenuPage, pentru login as guest      
         this.current_page = MenuPage(this, username="Guest")
         this.current_page.pack(fill="both", expand=True)
 
     def show_menu_user(this):
         this.clear_screen()
-        
-        #apelam metoda din MenuPage, dar trimitem userul salvat
         this.current_page = MenuPage(this, username=this.active_user)
         this.current_page.pack(fill="both", expand=True)
 
@@ -79,8 +78,16 @@ class PomodoroApp(ctk.CTk):
         this.current_page.pack(fill="both", expand=True)
 
 
+    def show_timer_page(this):
+        this.clear_screen()
+        this.current_page = TimerPage(this)
+        this.current_page.pack(fill="both", expand=True)
+
+    # ================= TRANSLATOR =================
+    def show_translator_page(this):
+        # poți alege să deschizi un popup
+        TranslatePopup(this)
 
 if __name__ == "__main__":
     app = PomodoroApp()
     app.mainloop()
-    # glpat-QEHd1I78BshkfDrCx-SCJW86MQp1OjZ1Zgk.01.0z0kbt1dq
