@@ -68,21 +68,51 @@ class CalendarPage(ctk.CTkFrame):
 
     def on_date_selected(self, _):
         selected = self.cal.get_date()
-        # Ajustare pentru diferite formate, de ex. 12/25/2025
         try:
             self.selected_date = datetime.strptime(selected, "%m/%d/%Y").strftime("%Y-%m-%d")
         except ValueError:
             self.selected_date = datetime.strptime(selected, "%m/%d/%y").strftime("%Y-%m-%d")
 
     def open_tasks_for_selected_date(self):
-        selected = self.cal.get_date()
+        if not self.selected_date:
+            return
+    
         try:
-            selected_date = datetime.strptime(selected, "%m/%d/%Y").strftime("%Y-%m-%d")
+            selected_dt = datetime.strptime(self.selected_date, "%Y-%m-%d")
         except ValueError:
-            selected_date = datetime.strptime(selected, "%m/%d/%y").strftime("%Y-%m-%d")
+            return
+
+        today = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+        if selected_dt < today:
+            error_popup = ctk.CTkToplevel(self)
+            error_popup.title("Invalid Date")
+            error_popup.geometry("300x150")
+            error_popup.configure(fg_color="#FFF0F5")
+            error_popup.resizable(False, False)
+
+        ctk.CTkLabel(
+            error_popup,
+            text="Cannot create tasks for a past date!",
+            font=("Arial", 14, "bold"),
+            text_color="#FF66B2",
+            wraplength=250
+        ).pack(expand=True, pady=30)
+
+        ctk.CTkButton(
+            error_popup,
+            text="OK",
+            fg_color="#FF66B2",
+            hover_color="#FF99CC",
+            text_color="white",
+            font=("Arial", 12, "bold"),
+            command=error_popup.destroy
+        ).pack(pady=10)
+
+        error_popup.grab_set()
+        return
 
         if hasattr(self.master, "show_tasks"):
-            self.master.show_tasks(selected_date=selected_date)
+            self.master.show_tasks(selected_date=self.selected_date)
 
     def return_to_menu(self):
         if hasattr(self.master, "route"):
