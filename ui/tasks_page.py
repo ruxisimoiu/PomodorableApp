@@ -424,6 +424,8 @@ class TasksPage(ctk.CTkFrame):
 
         popup.grab_set()
 
+        # popup ca sa sterg un task
+
     def delete_task(self, task, popup):
         self.stergTask(task)
         if task in self.tasks:

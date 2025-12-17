@@ -50,6 +50,7 @@ class CalendarPage(ctk.CTkFrame):
             font=("Arial", 16, "bold"),
             fg_color="#C04C85",
             hover_color="#A83E72",
+            text_color="white",
             height=40,
             command=self.open_tasks_for_selected_date
         )
