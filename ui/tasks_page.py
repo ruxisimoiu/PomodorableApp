@@ -7,12 +7,17 @@ class TasksPage(ctk.CTkFrame):
         super().__init__(master, fg_color="#FFEAF1")
         self.master = master
         self.selected_task = None
-        self.selected_date = selected_date
+        if selected_date:
+            self.selected_date = selected_date
+        else:
+            self.selected_date = datetime.now().strftime("%Y-%m-%d")
 
         self.conn = sqlite3.connect("tasks.db")
         self.cursor = self.conn.cursor()
         self.creezTabel()
 
+        # daca intru din meniu afisez taskurile pentru ziua curenta
+        # daca intru din calendar afisez task uri pentru ziua selectata
         self.tasks = self.incarcTasks()
         if self.selected_date:
             filtered_tasks = []
@@ -50,6 +55,8 @@ class TasksPage(ctk.CTkFrame):
 
         self.task_list_frame = ctk.CTkScrollableFrame(self.left_frame, fg_color="#FF80BF", border_width=0)
         self.task_list_frame.pack(fill="both", expand=True, pady=(0,10))
+
+        # buton pentru adaugarea unui task, cu campurile respective
 
         self.butonAddTask = ctk.CTkButton(
             self.left_frame,
@@ -97,6 +104,8 @@ class TasksPage(ctk.CTkFrame):
         self.progress_bar.pack(pady=5, padx=10)
         self.update_progress()
 
+        # asta e ca sa pot sa modific un task deja existent, detaliile despre el
+
         self.butonAddDetails = ctk.CTkButton(
             self.right_frame,
             text="+",
@@ -139,6 +148,7 @@ class TasksPage(ctk.CTkFrame):
         """)
         self.conn.commit()
 
+    # citesc taskul
     def incarcTasks(self):
         self.cursor.execute("SELECT * FROM tasks WHERE username=?", (self.master.active_user,))
         rows = self.cursor.fetchall()
@@ -156,6 +166,7 @@ class TasksPage(ctk.CTkFrame):
             })
         return tasks
 
+    # adaug taskul in baza de date
     def salvezTask(self, task):
         if "id" in task:
             self.cursor.execute("""
@@ -171,11 +182,13 @@ class TasksPage(ctk.CTkFrame):
             task["id"] = self.cursor.lastrowid
         self.conn.commit()
 
+    # sterg un task din baza de date
     def stergTask(self, task):
         if "id" in task:
             self.cursor.execute("DELETE FROM tasks WHERE id=?", (task["id"],))
             self.conn.commit()
 
+    # citesc detalii despre task
     def detaliiTask(self, task):
         self.selected_task = task
         self.right_title.configure(text=task["name"])
@@ -188,6 +201,7 @@ class TasksPage(ctk.CTkFrame):
             f"Details:\n{task['details']}"
         )
 
+    # popup pentru detalii task
     def open_task_details_popup(self, new_task=False):
         popup = ctk.CTkToplevel(self)
         popup.title("Task Details")
@@ -345,6 +359,7 @@ class TasksPage(ctk.CTkFrame):
 
         popup.grab_set()
 
+# pot sa marchez un task ca si completat
     def complete_task(self, task, popup):
         task["completed"] = True
         self.salvezTask(task)
@@ -358,6 +373,7 @@ class TasksPage(ctk.CTkFrame):
             self.right_title.configure(text="Select a task")
         popup.destroy()
 
+# popup sterg task
     def delete_task_popup(self, task):
         popup = ctk.CTkToplevel(self)
         popup.title("Delete Task")
@@ -421,6 +437,7 @@ class TasksPage(ctk.CTkFrame):
             self.right_title.configure(text="Select a task")
         popup.destroy()
 
+# progresul pentru numarul de taskuri completate dintr o zi
     def update_progress(self):
         total = len(self.tasks) + len(self.completedTasks)
         completed = len(self.completedTasks)

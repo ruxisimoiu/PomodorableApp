@@ -2,6 +2,7 @@ import customtkinter as ctk
 from tkcalendar import Calendar
 from datetime import datetime
 
+
 class CalendarPage(ctk.CTkFrame):
     def __init__(self, master):
         super().__init__(master, fg_color="#FFE6F2")
@@ -73,48 +74,45 @@ class CalendarPage(ctk.CTkFrame):
         except ValueError:
             self.selected_date = datetime.strptime(selected, "%m/%d/%y").strftime("%Y-%m-%d")
 
+    # daca selectez o data imi deschide meniul de taskuri pentru ziua selectata
+
     def open_tasks_for_selected_date(self):
         if not self.selected_date:
             return
-    
-        try:
-            selected_dt = datetime.strptime(self.selected_date, "%Y-%m-%d")
-        except ValueError:
-            return
 
+        selected_dt = datetime.strptime(self.selected_date, "%Y-%m-%d")
         today = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+
         if selected_dt < today:
-            error_popup = ctk.CTkToplevel(self)
-            error_popup.title("Invalid Date")
-            error_popup.geometry("300x150")
-            error_popup.configure(fg_color="#FFF0F5")
-            error_popup.resizable(False, False)
+            popup = ctk.CTkToplevel(self)
+            popup.title("Invalid Date")
+            popup.geometry("300x150")
+            popup.configure(fg_color="#FFF0F5")
+            popup.resizable(False, False)
 
-        ctk.CTkLabel(
-            error_popup,
-            text="Cannot create tasks for a past date!",
-            font=("Arial", 14, "bold"),
-            text_color="#FF66B2",
-            wraplength=250
-        ).pack(expand=True, pady=30)
+            ctk.CTkLabel(
+                popup,
+                text="Cannot create tasks for a past date!",
+                font=("Arial", 14, "bold"),
+                text_color="#FF66B2",
+                wraplength=250
+            ).pack(expand=True, pady=30)
 
-        ctk.CTkButton(
-            error_popup,
-            text="OK",
-            fg_color="#FF66B2",
-            hover_color="#FF99CC",
-            text_color="white",
-            font=("Arial", 12, "bold"),
-            command=error_popup.destroy
-        ).pack(pady=10)
+            ctk.CTkButton(
+                popup,
+                text="OK",
+                fg_color="#FF66B2",
+                hover_color="#FF99CC",
+                text_color="white",
+                font=("Arial", 12, "bold"),
+                command=popup.destroy
+            ).pack(pady=10)
 
-        error_popup.grab_set()
-        return
-
-        if hasattr(self.master, "show_tasks"):
-            self.master.show_tasks(selected_date=self.selected_date)
+            popup.grab_set()
+            return
+        
+        self.master.show_tasks(selected_date=self.selected_date)
 
     def return_to_menu(self):
-        if hasattr(self.master, "route"):
-            self.master.route = "MENU_USER"
-            self.master.update_route()
+        self.master.route = "MENU_USER"
+        self.master.update_route()
