@@ -6,72 +6,91 @@ class LoginPage(ctk.CTkFrame):
         super().__init__(master, fg_color="#FFE6F2")
         self.master = master
 
-        # Titlu aplicație
-        self.label_screen = ctk.CTkLabel(self, text="Pomodorable", font=("Arial", 36, "bold"), text_color="#D65A92")
-        self.label_screen.pack(pady=(60, 20))
+        self.content_frame = ctk.CTkFrame(self, fg_color="transparent")
+        self.content_frame.pack(expand=True)
 
-        # Toggle Login/Register
-        self.toggle_frame = ctk.CTkFrame(self, fg_color="transparent")
-        self.toggle_frame.pack(pady=10)
+        self.label_screen = ctk.CTkLabel(
+            self.content_frame,
+            text="Pomodorable",
+            font=("Bakerie", 60, "bold"),
+            text_color="#D65A92"
+        )
+        self.label_screen.pack(pady=(0, 40))
 
-        self.btn_login = ctk.CTkButton(self.toggle_frame, text="Login", width=100, height=32,
-                                       fg_color="#D65A92", border_width=0, text_color="white",
-                                       corner_radius=20, hover_color="#C04C85", command=self.mode_login)
+        self.toggle_frame = ctk.CTkFrame(self.content_frame, fg_color="transparent")
+        self.toggle_frame.pack(pady=(0, 20))
+
+        self.btn_login = ctk.CTkButton(
+            self.toggle_frame, text="Login", width=150, height=50,
+            fg_color="#D65A92", border_width=0, text_color="white",
+            corner_radius=20, hover_color="#C04C85", font=("Arial", 16, "bold"),
+            command=self.mode_login
+        )
         self.btn_login.pack(side="left", padx=10)
         
-        self.btn_register = ctk.CTkButton(self.toggle_frame, text="Register", width=100, height=32,
-                                          fg_color="transparent", border_width=2, border_color="#D65A92",
-                                          text_color="black", corner_radius=20, hover_color="#FFD1E6",
-                                          command=self.mode_register)
+        self.btn_register = ctk.CTkButton(
+            self.toggle_frame, text="Register", width=150, height=50,
+            fg_color="transparent", border_width=2, border_color="#D65A92",
+            text_color="black", corner_radius=20, hover_color="#FFD1E6",
+            font=("Arial", 16, "bold"), command=self.mode_register
+        )
         self.btn_register.pack(side="right", padx=10)
 
-        # Welcome text
-        self.welcome_back_label = ctk.CTkLabel(self, text="Welcome Back!", font=("Arial", 18, "bold"), text_color="#555555")
-        self.welcome_back_label.pack(pady=(20, 10))
+        self.welcome_back_label = ctk.CTkLabel(
+            self.content_frame,
+            text="Welcome Back!",
+            font=("Comic Sans MS", 28, "italic"),
+            text_color="#555555"
+        )
+        self.welcome_back_label.pack(pady=(15, 10))
 
-        # Label pentru mesaje
-        self.status_label = ctk.CTkLabel(self, text="", font=("Arial", 12), text_color="red")
-        self.status_label.pack(pady=(0, 5))
+        self.status_label = ctk.CTkLabel(
+            self.content_frame, text="", font=("Arial", 14, "bold"), text_color="red"
+        )
+        self.status_label.pack(pady=(0, 10))
 
-        # Inputs
-        self.login_user = ctk.CTkEntry(self, placeholder_text="Username", width=320, height=45,
-                                       fg_color="white", border_color="#D65A92", border_width=2,
-                                       corner_radius=15, text_color="black", font=("Arial", 15))
+        self.login_user = ctk.CTkEntry(
+            self.content_frame, placeholder_text="Username", width=360, height=50,
+            fg_color="white", border_color="#D65A92", border_width=2,
+            corner_radius=15, text_color="black", font=("Arial", 16)
+        )
         self.login_user.pack(pady=10)
         
-        self.entry_pass = ctk.CTkEntry(self, placeholder_text="Password", show="*", width=320, height=45,
-                                       fg_color="white", border_color="#D65A92", border_width=2,
-                                       corner_radius=15, text_color="black", font=("Arial", 15))
+        self.entry_pass = ctk.CTkEntry(
+            self.content_frame, placeholder_text="Password", show="*", width=360, height=50,
+            fg_color="white", border_color="#D65A92", border_width=2,
+            corner_radius=15, text_color="black", font=("Arial", 16)
+        )
         self.entry_pass.pack(pady=10)
 
-        # Confirm Password (ascuns initial)
-        self.entry_confirm = ctk.CTkEntry(self, placeholder_text="Confirm Password", show="*", width=320, height=45,
-                                          fg_color="white", border_color="#D65A92", border_width=2,
-                                          corner_radius=15, text_color="black", font=("Arial", 15))
+        self.entry_confirm = ctk.CTkEntry(
+            self.content_frame, placeholder_text="Confirm Password", show="*", width=360, height=50,
+            fg_color="white", border_color="#D65A92", border_width=2,
+            corner_radius=15, text_color="black", font=("Arial", 16)
+        )
 
-        # Sign In / Sign Up Button
-        self.btn_signin = ctk.CTkButton(self, text="Sign In", width=320, height=45, font=("Arial", 16, "bold"),
-                                        fg_color="#D65A92", text_color="white", corner_radius=25, hover_color="#C04C85",
-                                        command=self.perform_login)
+        self.btn_signin = ctk.CTkButton(
+            self.content_frame, text="Sign In", width=360, height=50, font=("Arial", 18, "bold"),
+            fg_color="#D65A92", text_color="white", corner_radius=25, hover_color="#C04C85",
+            command=self.perform_login
+        )
         self.btn_signin.pack(pady=(30, 20))
 
-        # Guest Button
-        self.btn_guest = ctk.CTkButton(self, text="Continue as Guest", width=250, height=35, font=("Arial", 13),
-                                       fg_color="transparent", border_width=2, border_color="#D65A92",
-                                       text_color="#D65A92", corner_radius=20, hover_color="#FFD1E6",
-                                       command=self.on_guest_click)
+        self.btn_guest = ctk.CTkButton(
+            self, text="Continue as Guest", width=250, height=50, font=("Arial", 16, "bold"),
+            fg_color="transparent", border_width=2, border_color="#D65A92",
+            text_color="#D65A92", corner_radius=20, hover_color="#FFD1E6",
+            command=self.on_guest_click
+        )
         self.btn_guest.pack(side="bottom", pady=50)
 
-        # Încarcă userii din baza de date
         self.load_users_from_db()
 
-    # ==================== GUEST ====================
     def on_guest_click(self):
         self.master.active_user = "Guest"
         self.master.route = "MENU_GUEST"
         self.master.update_route() 
 
-    # ==================== TOGGLE LOGIN/REGISTER ====================
     def mode_login(self):
         self.btn_login.configure(fg_color="#D65A92", text_color="white")
         self.btn_register.configure(fg_color="transparent", text_color="black")
@@ -92,7 +111,6 @@ class LoginPage(ctk.CTkFrame):
     def perform_login(self):
         user_text = self.login_user.get()
         pass_text = self.entry_pass.get()
-
         if user_text in self.master.users_db:
             real_password = self.master.users_db[user_text]
             if pass_text == real_password:
@@ -108,19 +126,15 @@ class LoginPage(ctk.CTkFrame):
         user_text = self.login_user.get()
         pass_text = self.entry_pass.get()
         conf_text = self.entry_confirm.get()
-
         if user_text == "" or pass_text == "":
             self.status_label.configure(text="Please fill in all fields!", text_color="red")
             return
-
         if pass_text != conf_text:
             self.status_label.configure(text="Passwords do not match!", text_color="red")
             return
-
         if user_text in self.master.users_db:
             self.status_label.configure(text="Username already exists!", text_color="red")
             return
-
         conn = sqlite3.connect("users.db")
         cursor = conn.cursor()
         cursor.execute("""
@@ -132,9 +146,7 @@ class LoginPage(ctk.CTkFrame):
         cursor.execute("INSERT INTO users (username, password) VALUES (?, ?)", (user_text, pass_text))
         conn.commit()
         conn.close()
-
         self.master.users_db[user_text] = pass_text
-
         self.status_label.configure(text="Account created successfully! Redirecting...", text_color="green")
         self.after(2000, self.mode_login)
 

@@ -1,78 +1,94 @@
 import customtkinter as ctk
 
 class MenuPage(ctk.CTkFrame):
-
-    def __init__(this, master, username="Guest"):
-        # AM MODIFICAT AICI: fg_color pentru fundal roz
+    def __init__(self, master, username="Guest"):
         super().__init__(master, fg_color="#FFE6F2")
         
-        #master este obiectul PomodoroApp, e parintele
-        this.master = master
-
+        self.master = master
         display_name = username if username != "Guest" else "Guest"
-        
-        # AM MODIFICAT AICI: text_color roz (#D65A92)
-        this.title_lbl = ctk.CTkLabel(this, text=f"Hello, {display_name}!", font=("Roboto Medium", 28), text_color="#D65A92")
-        this.title_lbl.pack(pady=(50, 5))
 
-        # Adaugam subtitlul ca in imagine
-        this.subtitle = ctk.CTkLabel(this, text="What would you like to do today?", font=("Arial", 16, "italic"), text_color="#777777")
-        this.subtitle.pack(pady=(0, 40))
+        btn_width = 300
+        btn_height = 130
+        btn_font = ("Arial", 20, "bold")
+        btn_padx = 25
+        btn_pady = 25
+        btn_corner_radius = 30
 
-        # Facem un container invizibil pentru a aseza butoanele in grila (2x2)
-        this.grid_frame = ctk.CTkFrame(this, fg_color="transparent")
-        this.grid_frame.pack()
+        self.content_frame = ctk.CTkFrame(self, fg_color="transparent")
+        self.content_frame.pack(expand=True)
 
-        # AM MODIFICAT AICI: adaugat culorile roz la butoane (fg_color, hover_color)
-        # Am adaugat si width/height mai mari pentru a arata ca in imagine
-        
-        # Randul 0, Coloana 0
-        this.btn_calendar = ctk.CTkButton(this.grid_frame, text="📅 Calendar", command=this.go_calendar, 
-                                          width=240, height=100, font=("Arial", 18, "bold"),
-                                          fg_color="#D65A92", hover_color="#C04C85", text_color="white")
-        this.btn_calendar.grid(row=0, column=0, padx=15, pady=15)
+        self.title_lbl = ctk.CTkLabel(
+            self.content_frame, text=f"Hello, {display_name}!", font=("Bakerie", 56, "bold"),
+            text_color="#D65A92"
+        )
+        self.title_lbl.pack(pady=(0, 10))
 
-        # Randul 0, Coloana 1
-        this.btn_tasks = ctk.CTkButton(this.grid_frame, text="📝 Tasks", command=this.go_tasks,
-                                       width=240, height=100, font=("Arial", 18, "bold"),
-                                       fg_color="#D65A92", hover_color="#C04C85", text_color="white")
-        this.btn_tasks.grid(row=0, column=1, padx=15, pady=15)
+        self.subtitle = ctk.CTkLabel(
+            self.content_frame, text="What would you like to do today?", font=("Bakerie", 24, "italic"),
+            text_color="#777777"
+        )
+        self.subtitle.pack(pady=(0, 30))
 
-        # Randul 1, Coloana 0
-        this.btn_timer = ctk.CTkButton(this.grid_frame, text="⏱ Timer", command=this.go_timer,
-                                       width=240, height=100, font=("Arial", 18, "bold"),
-                                       fg_color="#D65A92", hover_color="#C04C85", text_color="white")
-        this.btn_timer.grid(row=1, column=0, padx=15, pady=15)
+        self.grid_frame = ctk.CTkFrame(self.content_frame, fg_color="transparent")
+        self.grid_frame.pack()
 
-        # Randul 1, Coloana 1
-        this.btn_translate = ctk.CTkButton(this.grid_frame, text="🌐 Translator", command=this.go_translator,
-                                           width=240, height=100, font=("Arial", 18, "bold"),
-                                           fg_color="#D65A92", hover_color="#C04C85", text_color="white")
-        this.btn_translate.grid(row=1, column=1, padx=15, pady=15)
+        self.btn_calendar = ctk.CTkButton(
+            self.grid_frame, text="📅 Calendar", command=self.go_calendar,
+            width=btn_width, height=btn_height, font=btn_font,
+            fg_color="#D65A92", hover_color="#C04C85", text_color="white",
+            corner_radius=btn_corner_radius
+        )
+        self.btn_calendar.grid(row=0, column=0, padx=btn_padx, pady=btn_pady)
 
-        # AM MODIFICAT AICI: butonul logout facut transparent cu contur roz (stil secundar)
-        this.btn_logout = ctk.CTkButton(this, text="Log Out", command=this.go_logout,
-                                        width=150, height=35,
-                                        fg_color="transparent", border_width=2, border_color="#D65A92", 
-                                        text_color="#D65A92", hover_color="#FFD1E6")
-        this.btn_logout.pack(side="bottom", pady=50)
+        self.btn_tasks = ctk.CTkButton(
+            self.grid_frame, text="📝 Tasks", command=self.go_tasks,
+            width=btn_width, height=btn_height, font=btn_font,
+            fg_color="#D65A92", hover_color="#C04C85", text_color="white",
+            corner_radius=btn_corner_radius
+        )
+        self.btn_tasks.grid(row=0, column=1, padx=btn_padx, pady=btn_pady)
 
-    def go_calendar(this):
-        this.master.route = "CALENDAR"
-        this.master.update_route()
+        self.btn_timer = ctk.CTkButton(
+            self.grid_frame, text="⏱ Timer", command=self.go_timer,
+            width=btn_width, height=btn_height, font=btn_font,
+            fg_color="#D65A92", hover_color="#C04C85", text_color="white",
+            corner_radius=btn_corner_radius
+        )
+        self.btn_timer.grid(row=1, column=0, padx=btn_padx, pady=btn_pady)
 
-    def go_tasks(this):
-        this.master.route = "TASKS"
-        this.master.update_route()
+        self.btn_translate = ctk.CTkButton(
+            self.grid_frame, text="🌐 Translator", command=self.go_translator,
+            width=btn_width, height=btn_height, font=btn_font,
+            fg_color="#D65A92", hover_color="#C04C85", text_color="white",
+            corner_radius=btn_corner_radius
+        )
+        self.btn_translate.grid(row=1, column=1, padx=btn_padx, pady=btn_pady)
 
-    def go_timer(this):
-        this.master.route = "TIMER"
-        this.master.update_route()
+        self.btn_logout = ctk.CTkButton(
+            self, text="Log Out", command=self.go_logout,
+            width=300, height=70, font=("Bakerie", 22, "bold"),
+            fg_color="transparent", border_width=2, border_color="#D65A92",
+            text_color="#D65A92", hover_color="#FFD1E6",
+            corner_radius=btn_corner_radius
+        )
+        self.btn_logout.pack(side="bottom", pady=50)
 
-    def go_translator(this):
-        this.master.route = "TRANSLATOR"
-        this.master.update_route()
+    def go_calendar(self):
+        self.master.route = "CALENDAR"
+        self.master.update_route()
 
-    def go_logout(this):
-        this.master.route = "LOGIN"
-        this.master.update_route()
+    def go_tasks(self):
+        self.master.route = "TASKS"
+        self.master.update_route()
+
+    def go_timer(self):
+        self.master.route = "TIMER"
+        self.master.update_route()
+
+    def go_translator(self):
+        self.master.route = "TRANSLATOR"
+        self.master.update_route()
+
+    def go_logout(self):
+        self.master.route = "LOGIN"
+        self.master.update_route()
