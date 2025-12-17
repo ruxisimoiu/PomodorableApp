@@ -44,6 +44,7 @@ class CalendarPage(ctk.CTkFrame):
         buttons_frame = ctk.CTkFrame(self, fg_color="transparent")
         buttons_frame.pack(pady=(0, 20))
 
+        # buton pentru add
         self.add_button = ctk.CTkButton(
             buttons_frame,
             text="➕ Select Date",
@@ -56,6 +57,7 @@ class CalendarPage(ctk.CTkFrame):
         )
         self.add_button.pack(side="left", padx=10)
 
+        # buton pentru intoarcerea la meniul principal
         self.btn_return = ctk.CTkButton(
             buttons_frame,
             text="⬅ Back",
