@@ -1,42 +1,23 @@
 import customtkinter as ctk
 from tkcalendar import Calendar
-from tkinter import simpledialog
-import sqlite3
 from datetime import datetime
-
 
 class CalendarPage(ctk.CTkFrame):
     def __init__(self, master):
         super().__init__(master, fg_color="#FFE6F2")
-        self.pack(expand=True, fill="both")
-
+        self.master = master
         self.selected_date = None
 
-        # ================= TITLU =================
         title = ctk.CTkLabel(
             self,
-            text="📅 Calendar Pomodoro",
+            text="Pomodoro Calendar",
             font=("Arial", 28, "bold"),
             text_color="#C04C85"
         )
         title.pack(pady=(15, 5))
 
-        # ================= CONTAINER =================
-        calendar_wrapper = ctk.CTkFrame(
-            self,
-            fg_color="white",
-            corner_radius=20
-        )
-        calendar_wrapper.pack(
-            expand=True,
-            fill="both",
-            padx=30,
-            pady=(20, 10)
-        )
-
-        # ================= CALENDAR =================
         self.cal = Calendar(
-            calendar_wrapper,
+            self,
             selectmode="day",
             font=("Arial", 15),
             headersfont=("Arial", 14, "bold"),
@@ -55,91 +36,85 @@ class CalendarPage(ctk.CTkFrame):
             bordercolor="#C04C85",
             showweeknumbers=False
         )
+        self.cal.pack(expand=True, fill="both", padx=30, pady=(20, 10))
 
-        self.cal.pack(expand=True, fill="both", padx=25, pady=25)
-
-        # ================= BUTON =================
-        self.add_button = ctk.CTkButton(
-            self,
-            text="➕ Select date",
-            font=("Arial", 18, "bold"),
-            fg_color="#C04C85",
-            hover_color="#A83E72",
-            height=45,
-            command=self.open_event_dialog
-        )
-        self.add_button.pack(pady=(5, 20))
-
-        # ================= DATABASE =================
-        self.conn = sqlite3.connect("events.db")
-        self.cursor = self.conn.cursor()
-        self.cursor.execute("""
-            CREATE TABLE IF NOT EXISTS events (
-                date TEXT,
-                event TEXT
-            )
-        """)
-        self.conn.commit()
-
-        self.load_events()
-
-        # doar selectăm data
         self.cal.bind("<<CalendarSelected>>", self.on_date_selected)
 
-    # --------------------------------------------------
+        buttons_frame = ctk.CTkFrame(self, fg_color="transparent")
+        buttons_frame.pack(pady=(0, 20))
+
+        self.add_button = ctk.CTkButton(
+            buttons_frame,
+            text="➕ Select Date",
+            font=("Arial", 16, "bold"),
+            fg_color="#C04C85",
+            hover_color="#A83E72",
+            height=40,
+            command=self.open_tasks_for_selected_date
+        )
+        self.add_button.pack(side="left", padx=10)
+
+        self.btn_return = ctk.CTkButton(
+            buttons_frame,
+            text="⬅ Back",
+            font=("Arial", 16, "bold"),
+            fg_color="#C04C85",
+            hover_color="#A83E72",
+            text_color="white",
+            height=40,
+            command=self.return_to_menu
+        )
+        self.btn_return.pack(side="left", padx=10)
+
     def on_date_selected(self, _):
         selected = self.cal.get_date()
-        self.selected_date = datetime.strptime(selected, "%m/%d/%Y").date()
+        try:
+            self.selected_date = datetime.strptime(selected, "%m/%d/%Y").strftime("%Y-%m-%d")
+        except ValueError:
+            self.selected_date = datetime.strptime(selected, "%m/%d/%y").strftime("%Y-%m-%d")
 
-    # --------------------------------------------------
-    def open_event_dialog(self):
+    def open_tasks_for_selected_date(self):
         if not self.selected_date:
             return
-
-        date_db = self.selected_date.strftime("%Y-%m-%d")
-
-        text = simpledialog.askstring(
-            "Eveniment",
-            f"Eveniment pentru {date_db}:"
-        )
-
-        if not text or not text.strip():
+    
+        try:
+            selected_dt = datetime.strptime(self.selected_date, "%Y-%m-%d")
+        except ValueError:
             return
 
-        self.cursor.execute(
-            "INSERT INTO events (date, event) VALUES (?, ?)",
-            (date_db, text)
-        )
-        self.conn.commit()
+        today = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+        if selected_dt < today:
+            error_popup = ctk.CTkToplevel(self)
+            error_popup.title("Invalid Date")
+            error_popup.geometry("300x150")
+            error_popup.configure(fg_color="#FFF0F5")
+            error_popup.resizable(False, False)
 
-        self.cal.calevent_create(
-            self.selected_date,
-            text,
-            "event"
-        )
+        ctk.CTkLabel(
+            error_popup,
+            text="Cannot create tasks for a past date!",
+            font=("Arial", 14, "bold"),
+            text_color="#FF66B2",
+            wraplength=250
+        ).pack(expand=True, pady=30)
 
-    # --------------------------------------------------
-    def load_events(self):
-        self.cursor.execute("SELECT date, event FROM events")
-        rows = self.cursor.fetchall()
+        ctk.CTkButton(
+            error_popup,
+            text="OK",
+            fg_color="#FF66B2",
+            hover_color="#FF99CC",
+            text_color="white",
+            font=("Arial", 12, "bold"),
+            command=error_popup.destroy
+        ).pack(pady=10)
 
-        for date_str, text in rows:
-            try:
-                date_obj = datetime.strptime(date_str, "%Y-%m-%d").date()
-            except ValueError:
-                date_obj = datetime.strptime(date_str, "%m/%d/%Y").date()
+        error_popup.grab_set()
+        return
 
-            self.cal.calevent_create(date_obj, text, "event")
+        if hasattr(self.master, "show_tasks"):
+            self.master.show_tasks(selected_date=self.selected_date)
 
-        self.cal.tag_config(
-            "event",
-            background="#C04C85",
-            foreground="white"
-        )
-
-    # --------------------------------------------------
-    def __del__(self):
-        try:
-            self.conn.close()
-        except:
-            pass
+    def return_to_menu(self):
+        if hasattr(self.master, "route"):
+            self.master.route = "MENU_USER"
+            self.master.update_route()

@@ -3,90 +3,106 @@ from ui.login_page import LoginPage
 from ui.menu_page import MenuPage
 from ui.calendar_page import CalendarPage
 from ui.tasks_page import TasksPage
-
 from ui.timer_page import TimerPage
-from ui.translate_popup import TranslatePopup  # asigură-te că nu există import circular
+from ui.translate_popup import TranslatePopup
+import sqlite3
+import os
 
 ctk.set_appearance_mode("Light")
 
 class PomodoroApp(ctk.CTk):
-    def __init__(this):
+    def __init__(self):
         super().__init__()
         
-        # creeare fereastra 
-        this.title("Pomodoro")
-        this.geometry("800x600")
-        this.configure(fg_color="#FFF0F6")
-        try: this.after(0, lambda:this.state('zoomed')) 
+        self.title("Pomodoro")
+        self.geometry("800x600")
+        self.configure(fg_color="#FFF0F6")
+        try: self.after(0, lambda: self.state('zoomed'))
         except: pass
 
-        # var user actuala(default e Guest)
-        this.active_user = "Guest"
+        self.active_user = "Guest"
 
-        # storage user-parola
-        this.users_db = {} 
+        self.users_db = {}
+        self.init_users_db()  
 
-        # prima oara merge la pagina de login
-        this.route = "LOGIN"
+        self.route = "LOGIN"
+        self.update_route()
 
-        this.update_route()
+    def init_users_db(self):
+        self.conn_users = sqlite3.connect("users.db")
+        self.cursor_users = self.conn_users.cursor()
+        self.cursor_users.execute("""
+            CREATE TABLE IF NOT EXISTS users (
+                username TEXT PRIMARY KEY,
+                password TEXT NOT NULL
+            )
+        """)
+        self.conn_users.commit()
+        self.cursor_users.execute("SELECT username, password FROM users")
+        rows = self.cursor_users.fetchall()
+        self.users_db = {row[0]: row[1] for row in rows}
 
-    def update_route(this):
-        if this.route == "LOGIN":
-            this.show_login()
-        elif this.route == "MENU_GUEST":
-            this.show_menu_guest()
-        elif this.route == "MENU_USER": 
-            this.show_menu_user()
-        elif this.route == "CALENDAR":
-            this.show_calendar()
-        elif this.route == "TASKS":
-            this.show_tasks()
-        elif this.route == "TIMER":
-            this.show_timer_page()
-        elif this.route == "TRANSLATOR":  # <--- nou
-            this.show_translator_page()
+    def add_user_to_db(self, username, password):
+        try:
+            self.cursor_users.execute("INSERT INTO users (username, password) VALUES (?, ?)", (username, password))
+            self.conn_users.commit()
+            self.users_db[username] = password
+            return True
+        except sqlite3.IntegrityError:
+            return False
 
-    def clear_screen(this):
-        # stergem widgeturile de pe ecran
-        for widget in this.winfo_children():
+    def update_route(self):
+        if self.route == "LOGIN":
+            self.show_login()
+        elif self.route == "MENU_GUEST":
+            self.show_menu_guest()
+        elif self.route == "MENU_USER": 
+            self.show_menu_user()
+        elif self.route == "CALENDAR":
+            self.show_calendar()
+        elif self.route == "TASKS":
+            self.show_tasks()
+        elif self.route == "TIMER":
+            self.show_timer_page()
+        elif self.route == "TRANSLATOR":
+            self.show_translator_page()
+
+    def clear_screen(self):
+        for widget in self.winfo_children():
             widget.destroy()
     
-    def show_login(this):
-        this.clear_screen()
-        this.current_page = LoginPage(this)
-        this.current_page.pack(fill="both", expand=True)
+    def show_login(self):
+        self.clear_screen()
+        self.current_page = LoginPage(self)
+        self.current_page.pack(fill="both", expand=True)
 
-    def show_menu_guest(this):
-        this.clear_screen()
-        this.current_page = MenuPage(this, username="Guest")
-        this.current_page.pack(fill="both", expand=True)
+    def show_menu_guest(self):
+        self.clear_screen()
+        self.current_page = MenuPage(self, username="Guest")
+        self.current_page.pack(fill="both", expand=True)
 
-    def show_menu_user(this):
-        this.clear_screen()
-        this.current_page = MenuPage(this, username=this.active_user)
-        this.current_page.pack(fill="both", expand=True)
+    def show_menu_user(self):
+        self.clear_screen()
+        self.current_page = MenuPage(self, username=self.active_user)
+        self.current_page.pack(fill="both", expand=True)
 
-    def show_calendar(this):
-        this.clear_screen()
-        this.current_page = CalendarPage(this)
-        this.current_page.pack(fill="both", expand=True)
+    def show_calendar(self):
+        self.clear_screen()
+        self.current_page = CalendarPage(self)
+        self.current_page.pack(fill="both", expand=True)
        
-    def show_tasks(this):
-        this.clear_screen()
-        this.current_page = TasksPage(this)
-        this.current_page.pack(fill="both", expand=True)
+    def show_tasks(self, selected_date=None):
+        self.clear_screen()
+        self.current_page = TasksPage(self, selected_date=selected_date)
+        self.current_page.pack(fill="both", expand=True)
 
+    def show_timer_page(self):
+        self.clear_screen()
+        self.current_page = TimerPage(self)
+        self.current_page.pack(fill="both", expand=True)
 
-    def show_timer_page(this):
-        this.clear_screen()
-        this.current_page = TimerPage(this)
-        this.current_page.pack(fill="both", expand=True)
-
-    # ================= TRANSLATOR =================
-    def show_translator_page(this):
-        # poți alege să deschizi un popup
-        TranslatePopup(this)
+    def show_translator_page(self):
+        TranslatePopup(self)
 
 if __name__ == "__main__":
     app = PomodoroApp()
