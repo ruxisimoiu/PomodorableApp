@@ -4,30 +4,19 @@ from tkinter import simpledialog
 import sqlite3
 from datetime import datetime
 
-
 class CalendarPage(ctk.CTkFrame):
+    DATE_FORMATS = ["%Y-%m-%d", "%m/%d/%Y", "%m/%d/%y"]
+
     def __init__(self, master):
         super().__init__(master, fg_color="#FFE6F2")
-        self.pack(expand=True, fill="both")
+        self.app = master
         self.selected_date = None
 
-        title = ctk.CTkLabel(
-            self,
-            text="Pomodoro Calendar",
-            font=("Arial", 28, "bold"),
-            text_color="#C04C85"
-        )
+        title = ctk.CTkLabel(self, text="Pomodoro Calendar", font=("Arial", 28, "bold"), text_color="#C04C85")
         title.pack(pady=(15, 5))
 
-        calendar_wrapper = ctk.CTkFrame(
-            self,
-            fg_color="white",
-            corner_radius=20
-        )
-        calendar_wrapper.pack(expand=True, fill="both", padx=30, pady=(20, 10))
-
         self.cal = Calendar(
-            calendar_wrapper,
+            self,
             selectmode="day",
             font=("Arial", 15),
             headersfont=("Arial", 14, "bold"),
@@ -53,7 +42,7 @@ class CalendarPage(ctk.CTkFrame):
 
         self.add_button = ctk.CTkButton(
             buttons_frame,
-            text="➕ Add Event",
+            text="➕ Select Date",
             font=("Arial", 16, "bold"),
             fg_color="#C04C85",
             hover_color="#A83E72",
@@ -62,17 +51,17 @@ class CalendarPage(ctk.CTkFrame):
         )
         self.add_button.pack(side="left", padx=10)
 
-        self.btn_return = ctk.CTkButton(
+        self.btn_back = ctk.CTkButton(
             buttons_frame,
             text="⬅ Back",
             font=("Arial", 16, "bold"),
-            fg_color="#D65A92",
-            hover_color="#C04C85",
+            fg_color="#C04C85",
+            hover_color="#A83E72",
             text_color="white",
             height=40,
-            command=self.return_to_menu
+            command=self.app.show_menu_guest
         )
-        self.btn_return.pack(side="left", padx=10)
+        self.btn_back.pack(side="left", padx=10)
 
         self.conn = sqlite3.connect("events.db")
         self.cursor = self.conn.cursor()
@@ -87,34 +76,36 @@ class CalendarPage(ctk.CTkFrame):
         self.load_events()
         self.cal.bind("<<CalendarSelected>>", self.on_date_selected)
 
+    def parse_date(self, date_str):
+        for fmt in self.DATE_FORMATS:
+            try:
+                return datetime.strptime(date_str, fmt).date()
+            except ValueError:
+                continue
+        return None
+
     def on_date_selected(self, _):
         selected = self.cal.get_date()
-        self.selected_date = datetime.strptime(selected, "%m/%d/%Y").date()
+        self.selected_date = self.parse_date(selected)
 
     def open_event_dialog(self):
         if not self.selected_date:
             return
-        date_db = self.selected_date.strftime("%Y-%m-%d")
-        text = simpledialog.askstring("Event", f"Event for {date_db}:")
-        if not text or not text.strip():
-            return
-        self.cursor.execute("INSERT INTO events (date, event) VALUES (?, ?)", (date_db, text))
-        self.conn.commit()
-        self.cal.calevent_create(self.selected_date, text, "event")
+        date_str = self.selected_date.strftime("%Y-%m-%d")
+        text = simpledialog.askstring("Event", f"Event for {date_str}:")
+        if text and text.strip():
+            self.cursor.execute("INSERT INTO events (date, event) VALUES (?, ?)", (date_str, text))
+            self.conn.commit()
+            self.cal.calevent_create(self.selected_date, text, "event")
+        self.app.show_tasks(date=date_str)
 
     def load_events(self):
         self.cursor.execute("SELECT date, event FROM events")
-        rows = self.cursor.fetchall()
-        for date_str, text in rows:
-            try:
-                date_obj = datetime.strptime(date_str, "%Y-%m-%d").date()
-            except ValueError:
-                date_obj = datetime.strptime(date_str, "%m/%d/%Y").date()
-            self.cal.calevent_create(date_obj, text, "event")
+        for date_str, text in self.cursor.fetchall():
+            date_obj = self.parse_date(date_str)
+            if date_obj:
+                self.cal.calevent_create(date_obj, text, "event")
         self.cal.tag_config("event", background="#C04C85", foreground="white")
-
-    def return_to_menu(self):
-        print("Back button pressed")
 
     def __del__(self):
         try:
