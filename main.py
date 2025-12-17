@@ -72,9 +72,9 @@ class PomodoroApp(ctk.CTk):
         this.current_page = CalendarPage(this)
         this.current_page.pack(fill="both", expand=True)
        
-    def show_tasks(this):
+    def show_tasks(this, selected_date=None):
         this.clear_screen()
-        this.current_page = TasksPage(this)
+        this.current_page = TasksPage(this, selected_date=selected_date)
         this.current_page.pack(fill="both", expand=True)
 
 

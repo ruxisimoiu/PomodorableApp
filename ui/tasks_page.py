@@ -3,16 +3,34 @@ import sqlite3
 from datetime import datetime
 
 class TasksPage(ctk.CTkFrame):
-    def __init__(self, master):
+    def __init__(self, master, selected_date=None):
         super().__init__(master, fg_color="#FFEAF1")
         self.master = master
         self.selected_task = None
+        self.selected_date = selected_date
 
         self.conn = sqlite3.connect("tasks.db")
         self.cursor = self.conn.cursor()
         self.create_table()
 
         self.tasks = self.load_tasks()
+        if self.selected_date:
+            filtered_tasks = []
+            for t in self.tasks:
+                if not t["deadline"]:
+                    continue
+                try:
+                    t_date = datetime.strptime(t["deadline"], "%m/%d/%Y").strftime("%Y-%m-%d")
+                except ValueError:
+                    try:
+                        t_date = datetime.strptime(t["deadline"], "%m/%d/%y").strftime("%Y-%m-%d")
+                    except ValueError:
+                        t_date = None
+                if t_date == self.selected_date:
+                    filtered_tasks.append(t)
+            self.tasks = filtered_tasks
+
+        
         self.completed_tasks = [t for t in self.tasks if t["completed"]]
 
         self.main_frame = ctk.CTkFrame(self, fg_color="transparent")
@@ -49,7 +67,14 @@ class TasksPage(ctk.CTkFrame):
         self.right_frame.pack(side="left", fill="both", expand=True)
         self.right_frame.pack_propagate(False)
 
-        today_str = datetime.now().strftime("%A, %d %B %Y")
+        if self.selected_date:
+            try:
+                display_date = datetime.strptime(self.selected_date, "%Y-%m-%d")
+                today_str = display_date.strftime("%A, %d %B %Y")
+            except ValueError:
+                today_str = self.selected_date
+        else:
+            today_str = datetime.now().strftime("%A, %d %B %Y")
         self.date_label = ctk.CTkLabel(
             self.right_frame,
             text=today_str,
@@ -200,7 +225,14 @@ class TasksPage(ctk.CTkFrame):
         def save_task_details():
             temp_task["name"] = name_entry.get()
             temp_task["subject"] = subject_entry.get()
-            temp_task["deadline"] = deadline_entry.get()
+            # temp_task["deadline"] = deadline_entry.get()
+            try:
+                temp_task["deadline"] = datetime.strptime(deadline_entry.get(), "%m/%d/%Y").strftime("%Y-%m-%d")
+            except ValueError:
+                try:
+                    temp_task["deadline"] = datetime.strptime(deadline_entry.get(), "%m/%d/%y").strftime("%Y-%m-%d")
+                except ValueError:
+                    temp_task["deadline"] = deadline_entry.get()
             temp_task["stages"] = stages_entry.get()
             temp_task["details"] = details_text.get("0.0", "end").strip()
             self.save_task_to_db(temp_task)
