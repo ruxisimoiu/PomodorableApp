@@ -1,93 +1,36 @@
-# ia4-Pomodorable
+# Pomodorable
 
+**Pomodorable** is a friendly, pastel-themed desktop productivity companion designed to help you organize your day, stay focused, and get things done without feeling overwhelmed. Built with a calm, approachable look, it brings together the everyday tools you need for studying, working, or planning personal projects—all in one place.
 
+## What Does It Do?
 
-## Getting started
+Think of **Pomodorable** as a cozy digital desk. Whenever you open it, you get immediate access to the time, date, and local weather at the top of the screen, along with a simple main menu that leads you to four core tools: a **Calendar**, a **Task Manager**, a **Focus Timer**, and a **Translator**.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+### Getting Started & Personal Accounts
+When you launch the app, you are welcomed by a clean sign-in screen. You can **create your own personal account** so that your tasks stay saved and separated from anyone else's, or simply log back in whenever you return. If you just want to try the app right away without signing up, there is also a **Continue as Guest** option that takes you straight to the main menu.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+Once inside, the main dashboard greets you by name and presents four large, easy-to-navigate sections, plus a **Log Out** button whenever you want to switch accounts or close your session.
 
-## Add your files
+### Planning Your Days with the Calendar
+The **Calendar** gives you a clear monthly overview so you can plan ahead. Simply click on any day to open your task list for that exact date. To keep your schedule realistic, the app gently prevents you from accidentally adding new tasks to days that have already passed, showing a friendly reminder if you pick a past date.
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+### Organizing Your Work with Tasks
+The **Tasks** section acts as your personal daily planner. You can view what you need to do today—or jump straight to the tasks for any date you picked in the Calendar. For every task you add, you can keep track of:
+- The **task name**
+- The **subject or category** it belongs to
+- The **deadline**
+- The **stages or steps** involved
+- Any **extra notes or details** you want to remember
 
-```
-cd existing_repo
-git remote add origin https://gitlab.cs.pub.ro/iconstantinescu0610/ia4-pomodorable.git
-git branch -M main
-git push -uf origin main
-```
+From the same screen, you can select any task to read its full details, edit it whenever plans change, mark it as **completed** when you finish it, or **delete** it if you no longer need it. Both completing and deleting ask for a quick confirmation first so nothing happens by accident. A live **progress bar** updates automatically as you check things off, showing you at a glance how much of your day is already done.
 
-## Integrate with your tools
+### Staying Focused with the Pomodoro Timer
+When it's time to sit down and concentrate, the **Timer** helps you structure your sessions. You can choose from four ready-made presets depending on what you're doing—**Work** (25 minutes), **School** (45 minutes), **Study** (60 minutes), or **Relax** (15 minutes)—or set a **Custom** duration that fits your pace. You can also fine-tune the minutes and seconds with simple up and down buttons.
 
-- [ ] [Set up project integrations](https://gitlab.cs.pub.ro/iconstantinescu0610/ia4-pomodorable/-/settings/integrations)
+When you press **Start**, everything else fades away: the app switches to a distraction-free **focus mode** that shows only what you're working on, a large countdown clock, and a **Stop** button so you can stay completely in the zone until your session ends.
 
-## Collaborate with your team
+### Quick Translations Without Leaving Your Workspace
+If you're reading or writing in another language while studying or working, you don't have to open a browser and get sidetracked. The **Translator** opens in its own floating window right on top of the app. You can type or paste text, pick a source and target language (**English**, **Romanian**, **French**, or **Spanish**), and get an instant translation side by side—then close the window and go straight back to what you were doing.
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+### Always-Visible Clock & Weather
+No matter which part of the app you are using, a slim top bar stays visible with the **Pomodorable** title, a live clock with today's date, and the current weather in Bucharest—keeping you aware of the time and what it's like outside without breaking your focus.
